@@ -15,7 +15,7 @@ dependencies = [
     "scikit-learn>=1.5,<2",
     "joblib>=1.4,<2",
     "reportlab>=4.0,<5",
-    "altair>=5.0,<6",
+    "altair>=5.5,<7",
 ]
 
 [project.optional-dependencies]
