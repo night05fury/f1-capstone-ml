@@ -1,89 +1,84 @@
 # 🏎️ Formula 1 Race Intelligence Engine
 
-An ML-powered Formula 1 race outcome prediction, simulation, and historical analytics dashboard built with **Streamlit** and **Python**. This engine analyzes F1 race data from the modern era (2010–present) to project race results, model team/driver performance, and analyze qualifying and strategy sensitivity.
+An ML-powered Formula 1 race outcome simulation and modern-era (2010–present) historical analytics engine built with a decoupled, Streamlit-free Python core (`f1_engine/`), a reproducible chronological training pipeline (`train.py`), and an interactive **Streamlit + Altair** dashboard (`app.py`).
 
 ---
 
-## 🚀 Key Features (11 Dashboard Tabs)
+## 🏗️ Architecture
 
-The application is structured into 11 dedicated analysis tabs:
-
-1. **🏁 Race Sim**: Input driver, constructor, circuit, grid position, weather, tyre strategy, aggression, and reliability risk to run simulations. Predicts podium probabilities, expected finishing positions, DNF percentages, and runs a Monte Carlo simulation (5,000 runs) to account for race-day uncertainty.
-2. **🧠 Model Brain**: Displays ML feature importances and ROC-AUC comparisons between model options (Random Forest vs. other classifiers).
-3. **🗺️ Circuits Map**: An interactive map showing the global geographical distribution of all modern F1 circuits.
-4. **👥 Driver Matchup**: A head-to-head comparison tool between any two drivers who competed together, showing win records, cumulative points, and race-by-race finish timelines.
-5. **🏆 Circuit Records**: Historical statistics per track, including most successful drivers, top teams, average winner grid slots, and podium records.
-6. **📈 Driver Trends**: Displays multi-season driver performance trends (last 2 seasons rolling averages, points per race) and driver circuit affinity (best/worst circuits).
-7. **🏭 Constructor Insights**: Constructor-specific analytics tracking career wins, podiums, win rates, DNF rates, and points momentum.
-8. **🎯 Strategy Lab (What-If)**: Parameter sensitivity analysis plotting how changing individual strategy variables (e.g., aggression, teammate pressure, pit crew rating, reliability risk) impacts podium probabilities.
-9. **🔄 Qualifying Position Impact**: Analyzes how starting position correlates with race results across different circuits and shows track-specific overtaking difficulty (qualifying-to-finish deltas).
-10. **🔥 Driver Streaks**: Track driver momentum including longest/current podium streaks, win streaks, DNF reliability streaks, and recent form.
-11. **👑 Constructor Dominance**: Computes a customized dominance index and points share for constructors across different seasons to measure team supremacy.
+```text
+f1-capstone-ml/
+├── f1_engine/               # Streamlit-free core package (pure pandas/NumPy/scikit-learn)
+│   ├── __init__.py          # Public API exports
+│   ├── config.py            # Paths, F1 scoring tables, 11 pre-race feature & encoding constants
+│   ├── data.py              # F1DataBundle, dynamic finished-status IDs, model artifact loaders
+│   ├── features.py          # Leak-free pre-race feature engineering, PreRaceFeatureStore & explainability
+│   ├── simulation.py        # Decoupled grid sweeps, position regressor, strategy deltas, Monte Carlo, DNF & sensitivity
+│   ├── analytics.py         # Head-to-head, circuit records, driver trends, streaks, qualifying, dominance
+│   └── reporting.py         # ReportLab PDF simulation report generator
+├── train.py                 # Standalone CLI training & chronological evaluation pipeline
+├── app.py                   # 11-tab Streamlit dashboard (thin cache wrappers + session state + Altair)
+├── tests/                   # Pytest unit & integration test suite
+├── datasets/                # Historical Ergast F1 CSV datasets (races, results, drivers, etc.)
+├── pyproject.toml           # Package metadata, dependencies, Ruff & Pytest configuration
+└── .streamlit/              # Dark F1 theme configuration
+```
 
 ---
 
-## 🛠️ Technology Stack
+## ⚡ Quickstart
 
-- **Backend Logic / ML**: Python, Scikit-learn (Random Forest Classifier), NumPy, Pandas, Joblib
-- **Frontend Dashboard**: Streamlit, Altair Charts, Vanilla CSS Injection
-- **PDF Generation**: ReportLab (used to compile and export custom race simulation reports)
-- **Data Source**: Historical F1 CSV datasets (races, drivers, results, qualifying, lap times, pit stops, status, etc.)
-
----
-
-## 🔧 Installation & Setup
-
-Follow these steps to run the F1 Race Intelligence Engine locally:
-
-### 1. Prerequisites
-Ensure you have Python 3.8+ installed on your system.
-
-### 2. Create and Activate a Virtual Environment
+### 1. Install dependencies (editable + dev tools)
 ```bash
-# Create virtual environment
-python -m venv venv
-
-# Activate virtual environment (Windows)
-.\venv\Scripts\activate
-
-# Activate virtual environment (macOS/Linux)
-source venv/bin/activate
+python -m venv .venv
+source .venv/bin/activate   # Windows: .venv\Scripts\activate
+pip install -e ".[dev]"
 ```
 
-### 3. Install Dependencies
+### 2. Train & evaluate the ML models
 ```bash
-pip install -r requirements.txt
+python train.py
 ```
+Builds 11 strictly leak-free historical pre-race features (grid, qualifying gap to pole, rolling driver form & podium rate, rolling constructor points & DNF risk, team median pit-stop duration, driver/constructor circuit podium affinity, and pre-race championship standings), evaluates calibrated **Podium Classifiers** (**Logistic Regression**, **Random Forest**, **Gradient Boosting**, **Hist Gradient Boosting**) and **Finish Position Regressors** (**Ridge**, **Gradient Boosting Regressor**, **Random Forest Regressor**) on a chronological split (2010–2022 train / 2023+ test), and exports:
+- `f1_model.pkl` — best calibrated podium probability classifier (by holdout ROC-AUC / calibration)
+- `f1_position_model.pkl` — best continuous finish-position regressor (`P1`–`P20`) by holdout MAE
+- `f1_model_features.pkl` — ordered 11-feature pre-race schema
+- `model_metadata.json` — classifier & position-regressor names, `sklearn_version`, split years, and holdout test metrics
+- `model_comparison.csv` — full benchmark table (Accuracy, Precision, Recall, F1, ROC-AUC, Log Loss, Brier Score)
 
-### 4. Train the ML Model
-If you do not have the `f1_model.pkl` and `f1_model_features.pkl` files, run the training notebook:
-```bash
-jupyter notebook Model_pred.ipynb
-```
-*Run all cells in the notebook to preprocess the datasets, train the Random Forest model, evaluate its performance, and export the `.pkl` files.*
-
-### 5. Launch the Dashboard
-Start the Streamlit application:
+### 3. Launch the Streamlit dashboard
 ```bash
 streamlit run app.py
 ```
-*The app will automatically compile and launch in your default web browser (typically at `http://localhost:8501`).*
+
+### 4. Run tests & linting
+```bash
+pytest
+ruff check .
+```
 
 ---
 
-## ⚡ Performance & Code Quality Enhancements
+## 📊 Dashboard Tabs (11 Interactive Views)
 
-The codebase includes several notable optimizations to ensure smooth rendering and rapid calculation speeds:
-
-- **Cached ID Lookups**: Dataframe queries for driver, constructor, and circuit IDs have been replaced with dictionary-based lookups (`O(1)` complexity), reducing dataframe operations from ~15+ per tab to just 1.
-- **LRU Cache on Encoded Features**: Frequent helper functions like `encode_weather` and `encode_tyre` use Python's `@lru_cache` decorator for instantaneous dictionary access.
-- **Vectorized Calculations**:
-  - **Strategy Adjustment**: Pre-computes adjustments using NumPy vectors rather than serial looping.
-  - **Sensitivity Analysis**: Reduced predictions from **500 down to just 20** per run by pre-calculating baseline predictions and vectorizing modifications, making the strategy tab **~25x faster**.
-  - **Batch Simulations**: Vectorized inputs are sent to the model for concurrent predictions.
-- **Accurate DNF Risk Modeling**: Uses `status.csv` data to check driver/constructor finish history (e.g., status codes for finished, lapped, crash, mechanical, etc.), rather than checking only if points were zero, giving precise reliability risk metrics.
+1. **🏁 Race Sim**: Displays the **Real Pre-Race ML Baseline** vs **What-If Strategy Adjusted** podium probability (eliminating double-counting), **ML Predicted Finish Position** from `f1_position_model.pkl`, expected points, 5,000-run Monte Carlo (`P10 / P50 / P90`), historical DNF probability, an interactive **"Why This Prediction?"** per-prediction feature contribution chart + real pre-race stats table, vectorized P1–P20 grid sweeps, and CSV/PDF report exports—persisted in `st.session_state`.
+2. **🧠 Model Brain**: Displays `model_metadata.json` details for both the **Calibrated Podium Classifier** (ROC-AUC, Accuracy, F1, Log Loss, Brier Score) and **Finish Position Regressor** (MAE, RMSE, R², candidate comparison), calibration-safe feature importances, and dynamic model comparison charts.
+3. **🗺️ Circuits**: Interactive global map and searchable directory of modern-era F1 circuits.
+4. **👥 Driver Matchup**: Head-to-head comparison across shared races with podium counts, win/head-to-head records, cumulative points progression, and inverted-Y finish position timelines.
+5. **🏆 Circuit Records**: Per-circuit race count, average winner starting grid, historical DNF rate, and top drivers/constructors.
+6. **📈 Driver Trends**: Career podium rate, rolling average finish position (inverted Y-axis), rolling podium rate, and best/challenging circuit affinity tables.
+7. **🏭 Constructor**: Team wins, podiums, win/podium/DNF rates, and 10-entry rolling points momentum.
+8. **🎯 Strategy Lab**: Parameter sensitivity curves sweeping the decoupled **What-If Race Strategy Layer** (pit crew, form, reliability risk, aggression, teammate pressure) over the fixed historical pre-race ML baseline.
+9. **🔄 Qualifying**: Qualifying-to-finish translation curves and circuit-level `Avg Positions Gained` (positive = drivers typically finish ahead of qualifying) and overtaking metrics.
+10. **🔥 Streaks**: Longest/current podium streaks, win streaks, DNF streaks, and an Altair inverted-Y chart of the last 10 finishes with podiums highlighted.
+11. **👑 Dominance**: Season-by-season constructor dominance score, points share, 1–2 finishes, and peak season highlights.
 
 ---
 
-> [!NOTE]
-> All simulations and historical data are focused on the **Modern Era (2010–2024)** to ensure relevancy with contemporary F1 regulations, point structures, and driver lineups.
+## 🧠 ML Pipeline Highlights
+
+- **11 Real Pre-Race Features (Zero Leakage / Zero Train–Serve Skew)**: Shared `f1_engine/features.py` computes strictly prior-race rolling/expanding features for both `train.py` and the O(1) runtime `PreRaceFeatureStore`.
+- **Calibrated Podium Classifier + Finish Position Regressor**: Dual-model inference combining calibrated podium probabilities (`f1_model.pkl`) with continuous `P1`–`P20` finish-position regression (`f1_position_model.pkl`), cleanly decoupled from the post-ML What-If Strategy Layer.
+- **Per-Prediction Explainability**: `explain_prediction()` attributes each prediction's podium odds to individual pre-race signals (exact standardized log-odds for linear models; baseline finite-difference probability deltas for calibrated tree ensembles).
+- **Dynamic Finished Status Classification**: Automatically detects all classified finish status codes (`Finished` and `+N Lap(s)`) from `status.csv` rather than hardcoding status IDs.
+- **Version Safety**: `load_model_artifacts()` checks `model_metadata.json["sklearn_version"]` against the runtime scikit-learn version and surfaces a warning in the UI on mismatch.

@@ -1,0 +1,65 @@
+{
+  "model_name": "Random Forest (Calibrated)",
+  "sklearn_version": "1.10.0",
+  "trained_at_utc": "2026-12-29T18:07:19.077172+00:00",
+  "train_years": [
+    2010,
+    2022
+  ],
+  "test_years": [
+    2023,
+    2024
+  ],
+  "n_train": 5517,
+  "n_test": 919,
+  "metrics": {
+    "accuracy": 0.9053,
+    "precision": 0.7297,
+    "recall": 0.587,
+    "f1_score": 0.6506,
+    "roc_auc": 0.9341,
+    "log_loss": 0.2294,
+    "brier_score": 0.0703
+  },
+  "position_model": {
+    "model_name": "Ridge",
+    "metrics": {
+      "mae": 3.102,
+      "rmse": 4.0238,
+      "r2": 0.5121
+    },
+    "candidates": [
+      {
+        "model_name": "Ridge",
+        "mae": 3.102,
+        "rmse": 4.0238,
+        "r2": 0.5121
+      },
+      {
+        "model_name": "Gradient Boosting Regressor",
+        "mae": 3.1248,
+        "rmse": 4.0803,
+        "r2": 0.4983
+      },
+      {
+        "model_name": "Random Forest Regressor",
+        "mae": 3.1536,
+        "rmse": 4.1154,
+        "r2": 0.4897
+      }
+    ]
+  },
+  "features": [
+    "grid",
+    "qualifying_gap_pct",
+    "driver_rolling_form",
+    "driver_rolling_podium_rate",
+    "constructor_rolling_points",
+    "constructor_reliability_risk",
+    "team_median_pit_ms",
+    "driver_circuit_podium_rate",
+    "constructor_circuit_podium_rate",
+    "driver_championship_pos",
+    "constructor_championship_pos"
+  ]
+}
