@@ -44,6 +44,18 @@ from f1_engine.features import (
     explain_prediction,
     parse_lap_time_ms,
 )
+from f1_engine.live import (
+    SCENARIO_PRESETS,
+    build_fallback_weekend_grid,
+    compute_session_reactions,
+    fetch_live_standings,
+    fetch_meeting_sessions,
+    fetch_openf1_meetings,
+    fetch_season_calendar,
+    fetch_session_practice_pace,
+    get_next_or_latest_race,
+    predict_weekend_grid,
+)
 from f1_engine.reporting import generate_simulation_pdf
 from f1_engine.simulation import (
     build_base_input,
@@ -98,6 +110,17 @@ __all__ = [
     "build_feature_store",
     "build_inference_features",
     "explain_prediction",
+    # live
+    "SCENARIO_PRESETS",
+    "fetch_season_calendar",
+    "get_next_or_latest_race",
+    "fetch_live_standings",
+    "fetch_openf1_meetings",
+    "fetch_meeting_sessions",
+    "fetch_session_practice_pace",
+    "build_fallback_weekend_grid",
+    "predict_weekend_grid",
+    "compute_session_reactions",
     # simulation
     "encode_weather",
     "encode_tyre",
