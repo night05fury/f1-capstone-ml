@@ -14,10 +14,11 @@ f1-capstone-ml/
 │   ├── data.py              # F1DataBundle, dynamic finished-status IDs, model artifact loaders
 │   ├── features.py          # Leak-free pre-race feature engineering, PreRaceFeatureStore & explainability
 │   ├── simulation.py        # Decoupled grid sweeps, position regressor, strategy deltas, Monte Carlo, DNF & sensitivity
+│   ├── live.py              # Live Jolpica-F1 calendar/standings, OpenF1 practice pace & session reaction engine
 │   ├── analytics.py         # Head-to-head, circuit records, driver trends, streaks, qualifying, dominance
 │   └── reporting.py         # ReportLab PDF simulation report generator
 ├── train.py                 # Standalone CLI training & chronological evaluation pipeline
-├── app.py                   # 11-tab Streamlit dashboard (thin cache wrappers + session state + Altair)
+├── app.py                   # 4-tab fan-friendly Streamlit dashboard (live practice reactions + What-If + Altair)
 ├── tests/                   # Pytest unit & integration test suite
 ├── datasets/                # Historical Ergast F1 CSV datasets (races, results, drivers, etc.)
 ├── pyproject.toml           # Package metadata, dependencies, Ruff & Pytest configuration
@@ -59,19 +60,12 @@ ruff check .
 
 ---
 
-## 📊 Dashboard Tabs (11 Interactive Views)
+## 📊 Dashboard Tabs (4 Fan-Friendly Views)
 
-1. **🏁 Race Sim**: Displays the **Real Pre-Race ML Baseline** vs **What-If Strategy Adjusted** podium probability (eliminating double-counting), **ML Predicted Finish Position** from `f1_position_model.pkl`, expected points, 5,000-run Monte Carlo (`P10 / P50 / P90`), historical DNF probability, an interactive **"Why This Prediction?"** per-prediction feature contribution chart + real pre-race stats table, vectorized P1–P20 grid sweeps, and CSV/PDF report exports—persisted in `st.session_state`.
-2. **🧠 Model Brain**: Displays `model_metadata.json` details for both the **Calibrated Podium Classifier** (ROC-AUC, Accuracy, F1, Log Loss, Brier Score) and **Finish Position Regressor** (MAE, RMSE, R², candidate comparison), calibration-safe feature importances, and dynamic model comparison charts.
-3. **🗺️ Circuits**: Interactive global map and searchable directory of modern-era F1 circuits.
-4. **👥 Driver Matchup**: Head-to-head comparison across shared races with podium counts, win/head-to-head records, cumulative points progression, and inverted-Y finish position timelines.
-5. **🏆 Circuit Records**: Per-circuit race count, average winner starting grid, historical DNF rate, and top drivers/constructors.
-6. **📈 Driver Trends**: Career podium rate, rolling average finish position (inverted Y-axis), rolling podium rate, and best/challenging circuit affinity tables.
-7. **🏭 Constructor**: Team wins, podiums, win/podium/DNF rates, and 10-entry rolling points momentum.
-8. **🎯 Strategy Lab**: Parameter sensitivity curves sweeping the decoupled **What-If Race Strategy Layer** (pit crew, form, reliability risk, aggression, teammate pressure) over the fixed historical pre-race ML baseline.
-9. **🔄 Qualifying**: Qualifying-to-finish translation curves and circuit-level `Avg Positions Gained` (positive = drivers typically finish ahead of qualifying) and overtaking metrics.
-10. **🔥 Streaks**: Longest/current podium streaks, win streaks, DNF streaks, and an Altair inverted-Y chart of the last 10 finishes with podiums highlighted.
-11. **👑 Dominance**: Season-by-season constructor dominance score, points share, 1–2 finishes, and peak season highlights.
+1. **🏁 Next Race & Practice** *(Default Home)*: Live **Jolpica-F1** calendar & championship standings + **OpenF1** practice/qualifying pace (`FP1`, `FP2`, `FP3`, `Qualifying`), plus an editable **Custom Practice Input** table and offline fallback. Displays Gold/Silver/Bronze predicted podium cards, a full-grid forecast table with Podium/Win progress bars, and the **📈 Session-by-Session Reaction Tracker** (**🔥 Biggest Risers**, **❄️ Biggest Fallers**, and an interactive Altair Weekend Momentum chart).
+2. **🎛️ What-If Simulator**: Clean 4-column driver/team/circuit/grid selector with **One-Click Race Scenario Presets** (`Standard Dry`, `Wet Chaos`, `Aggressive Push`, `Tyre Whisperer`, `Reliability Gamble`), an optional collapsed **Advanced Strategy Sliders** expander, plain-English KPI cards, a **"What's helping vs. hurting this driver?"** explainability chart, a P1–P20 grid curve, and CSV/PDF report exports.
+3. **🏆 Drivers, Teams & Tracks**: Unified modern-era (2010–present) explorer switching cleanly between **Driver vs Driver**, **Driver Form & Streaks**, **Team Strength**, and **Track Records & Overtaking**.
+4. **🧠 How It Works**: Plain-English fan guide explaining Random Forests, probability calibration, and how practice sessions update race-day odds, paired with an optional collapsed **Technical Model Benchmarks** expander (`model_metadata.json`, `model_comparison.csv`, and calibration-safe feature importances).
 
 ---
 
